@@ -223,3 +223,15 @@ test('align/shrink edit only spaces, so the cursor stays put', () => {
   assert.equal(f.spaceEdits('a,b', 'a;b', { line: 0, character: 3 }).length, 1);
   assert.equal(f.spaceEdits('a,b', 'a;b', { line: 0, character: 3 })[0].newText, 'a;b');
 });
+
+test('header override can be reset, and the current header is not offered again', () => {
+  const titles = (a, line) => f.codeActions(a, { start: P(line, 0), end: P(line, 0) }, S).map((x) => x.title);
+  const plain = mk('a,b\n1,2\nx,y\n');
+  assert.ok(!titles(plain, 0).some((t) => t.startsWith('Use line')));
+  assert.ok(!titles(plain, 1).includes('Reset header to the first line'));
+  const set = mk('a,b\n1,2\nx,y\n', {}, 'csv', 2);
+  assert.ok(!titles(set, 2).some((t) => t.startsWith('Use line')));
+  assert.ok(titles(set, 0).includes('Use line 1 as header'));
+  const reset = f.codeActions(set, { start: P(0, 0), end: P(0, 0) }, S).find((x) => x.title === 'Reset header to the first line');
+  assert.deepEqual(reset.command.arguments, ['file:///t.csv']);
+});

@@ -34,6 +34,7 @@ const CMD = {
   copyExcel: 'beautiful-csv.copyExcel',
   setHeader: 'beautiful-csv.setHeader',
   toggleVirtualAlign: 'beautiful-csv.toggleVirtualAlign',
+  resetHeader: 'beautiful-csv.resetHeader',
 };
 
 // Merges raw settings (flat, or nested under "beautiful-csv") over `prev`, ignoring wrongly typed values.
@@ -501,9 +502,14 @@ function codeActions(a, range, settings) {
   actions.push({ title: 'Copy table as Markdown', kind: 'source', command: { title: 'Copy table as Markdown', command: CMD.copyMarkdown, arguments: [a.uri, ...rangeArgs] } });
   actions.push({ title: 'Copy for Excel / Sheets', kind: 'source', command: { title: 'Copy for Excel / Sheets', command: CMD.copyExcel, arguments: [a.uri, ...rangeArgs] } });
   const rec = recordAt(a.parsed.records, range.start.line);
-  if (rec && !rec.comment) {
+  const header = headerOf(a);
+  if (rec && !rec.comment && rec !== header) {
     const title = `Use line ${rec.startLine + 1} as header`;
     actions.push({ title, kind: 'source', command: { title, command: CMD.setHeader, arguments: [a.uri, rec.startLine] } });
+  }
+  if (a.headerLine != null) {
+    const title = 'Reset header to the first line';
+    actions.push({ title, kind: 'source', command: { title, command: CMD.resetHeader, arguments: [a.uri] } });
   }
   return actions;
 }

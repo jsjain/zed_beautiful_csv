@@ -77,7 +77,7 @@ test('server over stdio', async (t) => {
   assert.ok(caps.inlayHintProvider);
   assert.ok(caps.codeActionProvider);
   assert.equal(caps.documentHighlightProvider, true);
-  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader', 'beautiful-csv.toggleVirtualAlign']);
+  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader', 'beautiful-csv.toggleVirtualAlign', 'beautiful-csv.resetHeader']);
   c.notify('initialized', {});
 
   c.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'csv', version: 1, text: 'id,name\n1,Alice\n22,Bob,x\n' } });
