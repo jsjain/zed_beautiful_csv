@@ -20,22 +20,22 @@ languages = ["CSV", "TSV", "CSV (semicolon)", "CSV (pipe)"]
 # Local dev: file:// URL. Switch to the GitHub URL before publishing.
 repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
 rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
-path = "grammars/beautiful_csv"
+path = "tree-sitter/beautiful_csv"
 
 [grammars.beautiful_tsv]
 # Local dev: file:// URL. Switch to the GitHub URL before publishing.
 repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
 rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
-path = "grammars/beautiful_tsv"
+path = "tree-sitter/beautiful_tsv"
 
 [grammars.beautiful_csv_semicolon]
 # Local dev: file:// URL. Switch to the GitHub URL before publishing.
 repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
 rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
-path = "grammars/beautiful_csv_semicolon"
+path = "tree-sitter/beautiful_csv_semicolon"
 
 [grammars.beautiful_csv_pipe]
 # Local dev: file:// URL. Switch to the GitHub URL before publishing.
 repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
 rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
-path = "grammars/beautiful_csv_pipe"
+path = "tree-sitter/beautiful_csv_pipe"

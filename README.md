@@ -65,7 +65,7 @@ Point the extension at the local server in Zed's `settings.json`:
 
 Then run `zed: install dev extension` and pick this folder. Logs: `zed: open log`.
 
-After editing `languages/csv/*.scm`, run `node scripts/sync-languages.js` to copy them to the other dialects. After editing `grammars/common/define-grammar.js`, regenerate each grammar with `npx tree-sitter-cli@0.25 generate --abi 14 grammar.js` in its folder, commit, and update the grammar `rev` in `extension.toml`.
+After editing `languages/csv/*.scm`, run `node scripts/sync-languages.js` to copy them to the other dialects. After editing `tree-sitter/common/define-grammar.js`, regenerate each grammar with `npx tree-sitter-cli@0.25 generate --abi 14 grammar.js` in its folder, commit, and update the grammar `rev` in `extension.toml`.
 
 ## Release
 

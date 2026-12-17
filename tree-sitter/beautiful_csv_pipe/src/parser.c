@@ -331,17 +331,18 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
   switch (state) {
     case 0:
       if (eof) ADVANCE(3);
-      if (lookahead == '\t') ADVANCE(4);
       if (lookahead == '\n') ADVANCE(5);
       if (lookahead == '\r') ADVANCE(1);
+      if (lookahead == ' ') ADVANCE(6);
       if (lookahead == '"') ADVANCE(2);
-      if (lookahead != 0) ADVANCE(7);
+      if (lookahead == '|') ADVANCE(4);
+      if (lookahead != 0) ADVANCE(12);
       END_STATE();
     case 1:
       if (lookahead == '\n') ADVANCE(5);
       END_STATE();
     case 2:
-      if (lookahead == '"') ADVANCE(6);
+      if (lookahead == '"') ADVANCE(8);
       if (lookahead != 0) ADVANCE(2);
       END_STATE();
     case 3:
@@ -355,14 +356,53 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 6:
       ACCEPT_TOKEN(sym_field);
-      if (lookahead == '"') ADVANCE(2);
+      if (lookahead == ' ') ADVANCE(6);
+      if (lookahead == '"') ADVANCE(11);
+      if (lookahead != 0 &&
+          lookahead != '\n' &&
+          lookahead != '\r' &&
+          lookahead != '|') ADVANCE(12);
       END_STATE();
     case 7:
       ACCEPT_TOKEN(sym_field);
+      if (lookahead == ' ') ADVANCE(7);
+      END_STATE();
+    case 8:
+      ACCEPT_TOKEN(sym_field);
+      if (lookahead == ' ') ADVANCE(7);
+      if (lookahead == '"') ADVANCE(2);
+      END_STATE();
+    case 9:
+      ACCEPT_TOKEN(sym_field);
+      if (lookahead == ' ') ADVANCE(10);
+      if (lookahead == '"') ADVANCE(11);
       if (lookahead != 0 &&
-          lookahead != '\t' &&
           lookahead != '\n' &&
-          lookahead != '\r') ADVANCE(7);
+          lookahead != '\r' &&
+          lookahead != '|') ADVANCE(12);
+      END_STATE();
+    case 10:
+      ACCEPT_TOKEN(sym_field);
+      if (lookahead == ' ') ADVANCE(10);
+      if (lookahead != 0 &&
+          lookahead != '\n' &&
+          lookahead != '\r' &&
+          lookahead != '|') ADVANCE(12);
+      END_STATE();
+    case 11:
+      ACCEPT_TOKEN(sym_field);
+      if (lookahead == '"') ADVANCE(9);
+      if (lookahead == '\n' ||
+          lookahead == '\r' ||
+          lookahead == '|') ADVANCE(2);
+      if (lookahead != 0) ADVANCE(11);
+      END_STATE();
+    case 12:
+      ACCEPT_TOKEN(sym_field);
+      if (lookahead != 0 &&
+          lookahead != '\n' &&
+          lookahead != '\r' &&
+          lookahead != '|') ADVANCE(12);
       END_STATE();
     default:
       return false;
@@ -1018,7 +1058,7 @@ extern "C" {
 #define TS_PUBLIC __attribute__((visibility("default")))
 #endif
 
-TS_PUBLIC const TSLanguage *tree_sitter_beautiful_tsv(void) {
+TS_PUBLIC const TSLanguage *tree_sitter_beautiful_csv_pipe(void) {
   static const TSLanguage language = {
     .abi_version = LANGUAGE_VERSION,
     .symbol_count = SYMBOL_COUNT,

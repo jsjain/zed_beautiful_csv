@@ -23,7 +23,8 @@ module.exports = function defineGrammar(name, sep) {
       token(
         choice(
           new RegExp(`[^${esc}\\r\\n"][^${esc}\\r\\n]*`),
-          /"([^"]|"")*"/,
+          // Spaces may surround a quoted field, as in files written by "Align".
+          / *"([^"]|"")*" */,
         ),
       ),
   };

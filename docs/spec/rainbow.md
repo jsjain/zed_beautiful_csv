@@ -1,11 +1,11 @@
 # Rainbow columns
 
-Source: `grammars/common/define-grammar.js`, `languages/*/highlights.scm`.
+Source: `tree-sitter/common/define-grammar.js`, `languages/*/highlights.scm`.
 
 - Each field is a `colN` node, where N is its column position modulo 10 (column 11 is `col1` again). Upstream also cycles 10 colors.
 - Column 1 keeps the default text color, like upstream.
 - Separators are `@punctuation.delimiter`.
-- Double-quoted fields may contain the separator, `""` and newlines. A quoted field spanning lines keeps its column color on every line.
+- Double-quoted fields may contain the separator, `""` and newlines, and may be surrounded by spaces (as written by Align). A quoted field spanning lines keeps its column color on every line.
 
 | Node | Capture |
 |---|---|
