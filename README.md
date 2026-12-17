@@ -1,6 +1,6 @@
 # Beautiful CSV for Zed
 
-Rainbow CSV for Zed: a port of [Rainbow CSV for VS Code](https://github.com/mechatroner/vscode_rainbow_csv) with every feature that Zed's extension API can express.
+Rainbow CSV for Zed. A port of [Rainbow CSV for VS Code](https://github.com/mechatroner/vscode_rainbow_csv) with every feature that Zed's extension API can express: rainbow column highlighting, column info on hover, align and shrink, CSV lint, sticky header, RBQL queries, and Markdown or Excel copy. Works with CSV, TSV, semicolon-separated and pipe-separated files.
 
 | Feature | How to use it in Zed |
 |---|---|
