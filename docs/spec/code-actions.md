@@ -13,6 +13,6 @@ Open with `cmd-.` (`editor: toggle code actions`) anywhere in a CSV file.
 | Copy for Excel / Sheets | Copies the table (or the selected lines) as tab-separated text that pastes into cells. |
 | Use line N as header | Uses the record under the cursor as the header for hover names and lint, until the file is closed. |
 
-Align and Shrink are not offered while the file has quoting errors. Copy refuses files with quoting errors, multiline fields, or a varying field count, with upstream's messages.
+Align and Shrink send one small edit per run of inserted or removed spaces, not a whole-file replacement, so the cursor and scroll position stay where they were. Align and Shrink are not offered while the file has quoting errors. Copy refuses files with quoting errors, multiline fields, or a varying field count, with upstream's messages.
 
 The clipboard is written by the server process: `pbcopy` on macOS, PowerShell `Set-Clipboard` on Windows, and `wl-copy`, `xclip` or `xsel` on Linux. Zed shows the result as a notification.

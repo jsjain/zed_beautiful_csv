@@ -153,6 +153,7 @@ function analyze(uri, version, text, languageId, settings, headerLine) {
     version,
     delim,
     headerLine: headerLine == null ? null : headerLine,
+    text,
     parsed: parse(text, delim, settings.comment_prefix),
     memo: {},
   };
@@ -437,11 +438,46 @@ function columnHighlights(a, pos) {
 
 // ---------- code actions ----------
 
+// Edits that turn oldText into newText when they differ only in spaces (Align, Shrink): one
+// insertion or deletion per run of spaces, so the editor keeps the cursor where it was.
+// Falls back to replacing the whole document if the texts differ in anything else.
+function spaceEdits(oldText, newText, docEnd) {
+  const whole = [{ range: { start: { line: 0, character: 0 }, end: docEnd }, newText }];
+  const oldLines = oldText.split('\n');
+  const newLines = newText.split('\n');
+  if (oldLines.length !== newLines.length) return whole;
+  const edits = [];
+  for (let line = 0; line < oldLines.length; line++) {
+    const o = oldLines[line];
+    const n = newLines[line];
+    if (o === n) continue;
+    let i = 0;
+    let j = 0;
+    while (i < o.length || j < n.length) {
+      if (i < o.length && j < n.length && o[i] === n[j]) { i++; j++; continue; }
+      if (j < n.length && n[j] === ' ' && !(i < o.length && o[i] === ' ')) {
+        const from = j;
+        while (j < n.length && n[j] === ' ' && !(i < o.length && o[i] === ' ')) j++;
+        edits.push({ range: { start: { line, character: i }, end: { line, character: i } }, newText: n.slice(from, j) });
+        continue;
+      }
+      if (i < o.length && (o[i] === ' ' || o[i] === '\t')) {
+        const from = i;
+        while (i < o.length && (o[i] === ' ' || o[i] === '\t') && !(j < n.length && n[j] === o[i])) i++;
+        if (i === from) return whole;
+        edits.push({ range: { start: { line, character: from }, end: { line, character: i } }, newText: '' });
+        continue;
+      }
+      return whole;
+    }
+  }
+  return edits;
+}
+
 function codeActions(a, range, settings) {
   const toggle = settings.virtual_alignment ? 'Undo virtual align' : 'Virtual align columns';
   const actions = [{ title: toggle, kind: 'source', command: { title: toggle, command: CMD.toggleVirtualAlign, arguments: [a.uri] } }];
-  const whole = { start: { line: 0, character: 0 }, end: a.parsed.end };
-  const edit = (text) => ({ changes: { [a.uri]: [{ range: whole, newText: text }] } });
+  const edit = (text) => ({ changes: { [a.uri]: spaceEdits(a.text, text, a.parsed.end) } });
   const align = alignText(a, settings);
   if (align.text !== undefined) {
     actions.push({ title: 'Align columns with spaces', kind: 'refactor.rewrite', edit: edit(align.text) });
@@ -474,6 +510,7 @@ function codeActions(a, range, settings) {
 
 module.exports = {
   DEFAULT_SETTINGS,
+  spaceEdits,
   CMD,
   normalizeSettings,
   wcwidth,

@@ -198,3 +198,28 @@ test('clipboard tool selection', () => {
   assert.deepEqual(tools('linux', { WAYLAND_DISPLAY: 'w' }).map((t) => t.cmd), ['wl-copy']);
   assert.deepEqual(tools('linux', {}).map((t) => t.cmd), ['xclip', 'xsel']);
 });
+
+test('align/shrink edit only spaces, so the cursor stays put', () => {
+  const apply = (text, edits) => {
+    const lines = text.split('\n');
+    for (const e of [...edits].reverse()) {
+      const l = lines[e.range.start.line];
+      lines[e.range.start.line] = l.slice(0, e.range.start.character) + e.newText + l.slice(e.range.end.character);
+    }
+    return lines.join('\n');
+  };
+  for (const src of ['id,name,price\n1,Apple,3.5\n22,"Pear, big",10\n', 'a,b\r\nlong value,x\r\n', 'k\tv\nabc\t"x"\n']) {
+    const lang = src.includes('\t') ? 'tsv' : 'csv';
+    const a = mk(src, {}, lang);
+    const [align, shrink] = f.codeActions(a, { start: P(0, 0), end: P(0, 0) }, S).filter((x) => x.edit);
+    const aligned = apply(src, align.edit.changes['file:///t.csv']);
+    assert.ok(align.edit.changes['file:///t.csv'].every((e) => e.range.start.line === e.range.end.line && /^ *$/.test(e.newText)));
+    assert.notEqual(aligned, src);
+    const back = mk(aligned, {}, lang);
+    const shrunk = f.codeActions(back, { start: P(0, 0), end: P(0, 0) }, S).filter((x) => x.edit)[1];
+    assert.equal(apply(aligned, shrunk.edit.changes['file:///t.csv']), src);
+  }
+  // Non-space differences fall back to one whole-document edit.
+  assert.equal(f.spaceEdits('a,b', 'a;b', { line: 0, character: 3 }).length, 1);
+  assert.equal(f.spaceEdits('a,b', 'a;b', { line: 0, character: 3 })[0].newText, 'a;b');
+});
