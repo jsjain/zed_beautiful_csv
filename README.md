@@ -67,11 +67,7 @@ Then run `zed: install dev extension` and pick this folder. Logs: `zed: open log
 
 After editing `languages/csv/*.scm`, run `node scripts/sync-languages.js` to copy them to the other dialects. After editing `tree-sitter/common/define-grammar.js`, regenerate each grammar with `npx tree-sitter-cli@0.25 generate --abi 14 grammar.js` in its folder, commit, and update the grammar `rev` in `extension.toml`.
 
-## Release
-
-Push a tag `vX.Y.Z`. The release workflow attaches `beautiful-csv-server.js`, which the extension downloads on first use.
-
-Docs: [docs/design.md](docs/design.md), [docs/spec/](docs/spec/README.md).
+Docs: [docs/design.md](docs/design.md), [docs/spec/](docs/spec/README.md), [docs/release.md](docs/release.md).
 
 ## License
 

@@ -1,29 +1,59 @@
-# Push a tag like v0.1.0 to build the language server and attach it to a GitHub
-# release. The Zed extension downloads beautiful-csv-server.js from the latest release.
+# Runs for a pushed tag vX.Y.Z (or when "Release new version" starts it on a tag).
+# 1. Builds the language server and publishes a GitHub release with
+#    beautiful-csv-server.js, which the extension downloads on first use.
+# 2. If the repository variable ZED_EXTENSIONS_FORK (e.g. jsjain/extensions) and the
+#    secret COMMITTER_TOKEN are set, opens a PR that bumps the extension in
+#    zed-industries/extensions. This only works once the extension is already listed there.
 name: release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  server:
+  github-release:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the tag matches extension.toml
+        run: |
+          [[ "$GITHUB_REF_TYPE" == tag ]] || { echo "run this workflow on a tag"; exit 1; }
+          want="${GITHUB_REF_NAME#v}"
+          have=$(sed -n 's/^version = "\(.*\)"/\1/p' extension.toml | head -1)
+          [[ "$want" == "$have" ]] || { echo "tag $GITHUB_REF_NAME but extension.toml has $have"; exit 1; }
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - run: cp dist/server.js beautiful-csv-server.js
+
+      - name: Build and test the server
+        working-directory: server
+        run: |
+          npm ci
+          npm run build
+          npm test
+          cp dist/server.js beautiful-csv-server.js
+
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
           files: server/beautiful-csv-server.js
+
+  zed-registry:
+    needs: github-release
+    if: vars.ZED_EXTENSIONS_FORK != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: huacnlee/zed-extension-action@v1
+        with:
+          extension-name: beautiful-csv
+          tag-name: ${{ github.ref_name }}
+          push-to: ${{ vars.ZED_EXTENSIONS_FORK }}
+        env:
+          COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}
