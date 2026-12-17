@@ -17,25 +17,21 @@ languages = ["CSV", "TSV", "CSV (semicolon)", "CSV (pipe)"]
 "CSV (pipe)" = "csv-pipe"
 
 [grammars.beautiful_csv]
-# Local dev: file:// URL. Switch to the GitHub URL before publishing.
-repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+repository = "https://github.com/jsjain/zed_beautiful_csv"
 rev = "9f6ab87016971a2a0158ff7d8138bfeb9ca259be"
 path = "tree-sitter/beautiful_csv"
 
 [grammars.beautiful_tsv]
-# Local dev: file:// URL. Switch to the GitHub URL before publishing.
-repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+repository = "https://github.com/jsjain/zed_beautiful_csv"
 rev = "9f6ab87016971a2a0158ff7d8138bfeb9ca259be"
 path = "tree-sitter/beautiful_tsv"
 
 [grammars.beautiful_csv_semicolon]
-# Local dev: file:// URL. Switch to the GitHub URL before publishing.
-repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+repository = "https://github.com/jsjain/zed_beautiful_csv"
 rev = "9f6ab87016971a2a0158ff7d8138bfeb9ca259be"
 path = "tree-sitter/beautiful_csv_semicolon"
 
 [grammars.beautiful_csv_pipe]
-# Local dev: file:// URL. Switch to the GitHub URL before publishing.
-repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+repository = "https://github.com/jsjain/zed_beautiful_csv"
 rev = "9f6ab87016971a2a0158ff7d8138bfeb9ca259be"
 path = "tree-sitter/beautiful_csv_pipe"
