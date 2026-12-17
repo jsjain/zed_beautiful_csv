@@ -6,6 +6,7 @@ Open with `cmd-.` (`editor: toggle code actions`) anywhere in a CSV file.
 
 | Action | Effect |
 |---|---|
+| Virtual align columns / Undo virtual align | Toggles [virtual alignment](virtual-alignment.md) for this file. The file is not changed. |
 | Align columns with spaces | Rewrites the file: each field padded to its column width, one space after each separator, numeric columns right-aligned on the decimal point. Keeps comments, line endings and the final newline. |
 | Shrink columns (trim spaces) | Rewrites the file with leading and trailing spaces removed from every field. Undoes Align. |
 | Copy table as Markdown | Copies the table (or the selected lines) to the clipboard as a Markdown table. |

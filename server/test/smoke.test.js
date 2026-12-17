@@ -77,7 +77,7 @@ test('server over stdio', async (t) => {
   assert.ok(caps.inlayHintProvider);
   assert.ok(caps.codeActionProvider);
   assert.equal(caps.documentHighlightProvider, true);
-  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader']);
+  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader', 'beautiful-csv.toggleVirtualAlign']);
   c.notify('initialized', {});
 
   c.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'csv', version: 1, text: 'id,name\n1,Alice\n22,Bob,x\n' } });
@@ -88,12 +88,19 @@ test('server over stdio', async (t) => {
   const hover = (await c.request('textDocument/hover', { textDocument: { uri }, position: { line: 1, character: 3 } })).result;
   assert.equal(hover.contents.value, 'Col 2: name');
 
-  const hints = (await c.request('textDocument/inlayHint', { textDocument: { uri }, range: { start: { line: 0, character: 0 }, end: { line: 3, character: 0 } } })).result;
+  const hintReq = () => c.request('textDocument/inlayHint', { textDocument: { uri }, range: { start: { line: 0, character: 0 }, end: { line: 3, character: 0 } } });
+  assert.deepEqual((await hintReq()).result, [], 'virtual alignment is off by default');
+
+  const actionTitles = async () => (await c.request('textDocument/codeAction', { textDocument: { uri }, range: { start: { line: 1, character: 0 }, end: { line: 1, character: 0 } }, context: { diagnostics: [] } })).result.map((a) => a.title);
+  assert.deepEqual(await actionTitles(), ['Virtual align columns', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+
+  // Toggle on: the server asks Zed to refresh hints, and hints appear.
+  await c.request('workspace/executeCommand', { command: 'beautiful-csv.toggleVirtualAlign', arguments: [uri] });
+  await c.waitFor('workspace/inlayHint/refresh');
+  const hints = (await hintReq()).result;
   assert.ok(hints.length > 0);
   assert.equal(hints[0].label, '\u00b7');
-
-  const actions = (await c.request('textDocument/codeAction', { textDocument: { uri }, range: { start: { line: 1, character: 0 }, end: { line: 1, character: 0 } }, context: { diagnostics: [] } })).result;
-  assert.deepEqual(actions.map((a) => a.title), ['Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+  assert.equal((await actionTitles())[0], 'Undo virtual align');
 
   const hl = (await c.request('textDocument/documentHighlight', { textDocument: { uri }, position: { line: 1, character: 0 } })).result;
   assert.equal(hl.length, 3);

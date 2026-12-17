@@ -11,4 +11,4 @@ Columns are lined up with inlay hints, so the file is not changed.
 - Width counts East Asian wide characters as 2 when `double_width_alignment` is on.
 - Padding uses `·` (`virtual_alignment_char: "middot"`) or spaces (`"space"`).
 - Records spanning several lines are not aligned.
-- Off when `virtual_alignment` is false.
+- Off by default, like upstream. Turn it on per file with the `cmd-.` action "Virtual align columns", and off with "Undo virtual align" (upstream VirtualAlign / VirtualShrink). `virtual_alignment: true` starts every file aligned. Changing settings resets the per-file toggles.

@@ -6,7 +6,7 @@ const { parse } = require('../src/csv');
 const f = require('../src/features');
 const { tools } = require('../src/clipboard');
 
-const S = f.DEFAULT_SETTINGS;
+const S = { ...f.DEFAULT_SETTINGS, virtual_alignment: true }; // virtual alignment is off by default; most tests need it on
 const mk = (text, settings = {}, lang = 'csv', headerLine = null) =>
   f.analyze('file:///t.csv', 1, text, lang, { ...S, ...settings }, headerLine);
 const ALL = { start: { line: 0, character: 0 }, end: { line: 1000, character: 0 } };
@@ -182,7 +182,8 @@ test('column highlights cover the column, skipping comments', () => {
 test('code actions and settings', () => {
   const a = mk('a,b\n1,2\n');
   const titles = f.codeActions(a, { start: P(1, 0), end: P(1, 0) }, S).map((x) => x.title);
-  assert.deepEqual(titles, ['Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+  assert.deepEqual(titles, ['Undo virtual align', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+  assert.equal(f.codeActions(a, { start: P(1, 0), end: P(1, 0) }, f.DEFAULT_SETTINGS)[0].title, 'Virtual align columns');
   const sel = f.codeActions(a, { start: P(0, 0), end: P(1, 3) }, S).find((x) => x.title.startsWith('Copy table'));
   assert.deepEqual(sel.command.arguments, ['file:///t.csv', 0, 1]);
   const nested = f.normalizeSettings(S, { 'beautiful-csv': { virtual_alignment: false, comment_prefix: '#', virtual_alignment_char: 'bogus' } });

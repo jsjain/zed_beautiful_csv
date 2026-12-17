@@ -6,7 +6,7 @@ Set in Zed's `settings.json`:
 "lsp": {
   "beautiful-csv": {
     "settings": {
-      "virtual_alignment": true,
+      "virtual_alignment": false,
       "virtual_alignment_char": "middot",
       "double_width_alignment": true,
       "enable_tooltip": true,
@@ -21,7 +21,7 @@ Set in Zed's `settings.json`:
 
 | Key | Default | Upstream equivalent |
 |---|---|---|
-| `virtual_alignment` | `true` | `virtual_alignment_mode` ("always" vs "disabled") |
+| `virtual_alignment` | `false` | `virtual_alignment_mode` (`true` = "always", `false` = toggle per file with the code action) |
 | `virtual_alignment_char` | `"middot"` | `virtual_alignment_char` |
 | `double_width_alignment` | `true` | `double_width_alignment` |
 | `enable_tooltip` | `true` | `enable_tooltip` |

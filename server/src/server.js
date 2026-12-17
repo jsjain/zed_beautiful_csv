@@ -14,6 +14,7 @@ const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments(TextDocument);
 
 let settings = { ...f.DEFAULT_SETTINGS };
+const virtualAlign = new Map(); // uri -> virtual alignment on/off, toggled by code action
 const headerLines = new Map(); // uri -> record start line chosen with "Use line N as header"
 const cache = new Map(); // uri -> analysis for one (version, settings, header)
 const timers = new Map();
@@ -31,6 +32,9 @@ function analysis(doc) {
   return a;
 }
 
+// Settings for one document: the per-document virtual alignment toggle overrides the default.
+const docSettings = (uri) => (virtualAlign.has(uri) ? { ...settings, virtual_alignment: virtualAlign.get(uri) } : settings);
+
 function publish(doc) {
   const diagnostics = f.diagnostics(analysis(doc), settings);
   connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics });
@@ -47,6 +51,7 @@ const refreshHints = () => connection.sendRequest('workspace/inlayHint/refresh')
 function applySettings(raw) {
   settings = f.normalizeSettings(settings, raw);
   generation++;
+  virtualAlign.clear();
   for (const doc of documents.all()) publish(doc);
   refreshHints();
 }
@@ -60,7 +65,7 @@ connection.onInitialize((params) => {
       inlayHintProvider: { resolveProvider: false },
       codeActionProvider: { codeActionKinds: ['refactor.rewrite', 'source'], resolveProvider: false },
       documentHighlightProvider: true,
-      executeCommandProvider: { commands: [f.CMD.copyMarkdown, f.CMD.copyExcel, f.CMD.setHeader] },
+      executeCommandProvider: { commands: Object.values(f.CMD) },
     },
     serverInfo: { name: 'beautiful-csv' },
   };
@@ -79,6 +84,7 @@ documents.onDidClose(({ document }) => {
   timers.delete(document.uri);
   cache.delete(document.uri);
   headerLines.delete(document.uri);
+  virtualAlign.delete(document.uri);
   seen.delete(document.uri);
   connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
 });
@@ -90,7 +96,7 @@ connection.onHover((p) => {
 
 connection.languages.inlayHint.on((p) => {
   const doc = documents.get(p.textDocument.uri);
-  return doc ? f.inlayHints(analysis(doc), p.range, settings) : [];
+  return doc ? f.inlayHints(analysis(doc), p.range, docSettings(doc.uri)) : [];
 });
 
 connection.onDocumentHighlight((p) => {
@@ -100,7 +106,7 @@ connection.onDocumentHighlight((p) => {
 
 connection.onCodeAction((p) => {
   const doc = documents.get(p.textDocument.uri);
-  return doc ? f.codeActions(analysis(doc), p.range, settings) : [];
+  return doc ? f.codeActions(analysis(doc), p.range, docSettings(doc.uri)) : [];
 });
 
 async function copyResult(label, result) {
@@ -123,6 +129,10 @@ connection.onExecuteCommand(async (p) => {
       break;
     case f.CMD.copyExcel:
       await copyResult('Excel / Sheets', f.excel(analysis(doc), a1, a2));
+      break;
+    case f.CMD.toggleVirtualAlign:
+      virtualAlign.set(uri, !docSettings(uri).virtual_alignment);
+      refreshHints();
       break;
     case f.CMD.setHeader:
       headerLines.set(uri, a1);

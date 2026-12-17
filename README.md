@@ -6,7 +6,7 @@ Rainbow CSV for Zed: a port of [Rainbow CSV for VS Code](https://github.com/mech
 |---|---|
 | Rainbow column colors (10-color cycle) | Automatic for `.csv`, `.tsv`, `.tab`, `.ssv`, `.psv` |
 | Column info on hover (`Col 3: price`) | Hover a field |
-| Virtual alignment (columns lined up without changing the file) | Enable inlay hints (see Setup) |
+| Virtual alignment (columns lined up without changing the file) | `cmd-.` > Virtual align columns / Undo virtual align (needs inlay hints, see Setup) |
 | CSVLint (field count, quoting, optional trailing spaces) | Automatic, shown as diagnostics |
 | Align / Shrink columns with spaces | `cmd-.` |
 | Copy as Markdown table / for Excel or Sheets | `cmd-.` |

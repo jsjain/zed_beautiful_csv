@@ -14,7 +14,7 @@
 const { parse, delimiterFor } = require('./csv');
 
 const DEFAULT_SETTINGS = {
-  virtual_alignment: true,
+  virtual_alignment: false, // initial state per document; toggled with the "Virtual align" code action
   virtual_alignment_char: 'middot',
   double_width_alignment: true,
   enable_tooltip: true,
@@ -33,6 +33,7 @@ const CMD = {
   copyMarkdown: 'beautiful-csv.copyMarkdown',
   copyExcel: 'beautiful-csv.copyExcel',
   setHeader: 'beautiful-csv.setHeader',
+  toggleVirtualAlign: 'beautiful-csv.toggleVirtualAlign',
 };
 
 // Merges raw settings (flat, or nested under "beautiful-csv") over `prev`, ignoring wrongly typed values.
@@ -437,7 +438,8 @@ function columnHighlights(a, pos) {
 // ---------- code actions ----------
 
 function codeActions(a, range, settings) {
-  const actions = [];
+  const toggle = settings.virtual_alignment ? 'Undo virtual align' : 'Virtual align columns';
+  const actions = [{ title: toggle, kind: 'source', command: { title: toggle, command: CMD.toggleVirtualAlign, arguments: [a.uri] } }];
   const whole = { start: { line: 0, character: 0 }, end: a.parsed.end };
   const edit = (text) => ({ changes: { [a.uri]: [{ range: whole, newText: text }] } });
   const align = alignText(a, settings);
