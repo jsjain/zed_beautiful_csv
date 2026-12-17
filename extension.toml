@@ -1,0 +1,41 @@
+id = "beautiful-csv"
+name = "Beautiful CSV"
+version = "0.1.0"
+schema_version = 1
+authors = ["jsjain"]
+description = "Rainbow CSV for Zed: column colors, column hover, virtual alignment, CSV lint, align/shrink, Markdown/Excel copy and RBQL queries"
+repository = "https://github.com/jsjain/zed_beautiful_csv"
+
+[language_servers.beautiful-csv]
+name = "Beautiful CSV"
+languages = ["CSV", "TSV", "CSV (semicolon)", "CSV (pipe)"]
+
+[language_servers.beautiful-csv.language_ids]
+"CSV" = "csv"
+"TSV" = "tsv"
+"CSV (semicolon)" = "csv-semicolon"
+"CSV (pipe)" = "csv-pipe"
+
+[grammars.beautiful_csv]
+# Local dev: file:// URL. Switch to the GitHub URL before publishing.
+repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
+path = "grammars/beautiful_csv"
+
+[grammars.beautiful_tsv]
+# Local dev: file:// URL. Switch to the GitHub URL before publishing.
+repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
+path = "grammars/beautiful_tsv"
+
+[grammars.beautiful_csv_semicolon]
+# Local dev: file:// URL. Switch to the GitHub URL before publishing.
+repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
+path = "grammars/beautiful_csv_semicolon"
+
+[grammars.beautiful_csv_pipe]
+# Local dev: file:// URL. Switch to the GitHub URL before publishing.
+repository = "file:///Users/sjain/Documents/personal/beautiful_csv"
+rev = "ab1971caf4e6b7f2dc30e1cad4afd10f4356263f"
+path = "grammars/beautiful_csv_pipe"

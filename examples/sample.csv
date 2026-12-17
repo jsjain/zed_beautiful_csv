@@ -1,0 +1,7 @@
+id,name,city,price,notes,qty,category,sku,rating,discount,stock,tag
+1,Apple,"New York, NY",3.5,"crisp, red",10,fruit,A-100,4.5,0,120,fresh
+2,Banana,Tokyo,0.25,"multi
+line note",200,fruit,B-200,4.1,5,80,
+3,東京タワー,Paris,12,plain,7,souvenir,C-300,3.9,10,15,gift
+4,Cherry,Berlin,100.75,"says ""hi""",1,fruit,D-400,5,0,3,rare
+5,Date,Rome,8,short,42,fruit,E-500,4,15,60

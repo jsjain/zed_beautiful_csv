@@ -1,0 +1,4 @@
+name = "TSV"
+grammar = "beautiful_tsv"
+path_suffixes = ["tsv","tab"]
+hard_tabs = true

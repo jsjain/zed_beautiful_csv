@@ -1,0 +1,3 @@
+name = "CSV (semicolon)"
+grammar = "beautiful_csv_semicolon"
+path_suffixes = ["ssv"]

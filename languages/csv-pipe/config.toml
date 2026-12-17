@@ -1,0 +1,3 @@
+name = "CSV (pipe)"
+grammar = "beautiful_csv_pipe"
+path_suffixes = ["psv"]

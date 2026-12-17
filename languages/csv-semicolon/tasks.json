@@ -1,0 +1,18 @@
+[
+  {
+    "label": "Beautiful CSV: RBQL query",
+    "command": "mkdir -p /tmp/beautiful-csv && npx --yes -p rbql@0.30.0 rbql-js --input \"$ZED_FILE\" --delim ';' --policy quoted_rfc --output \"/tmp/beautiful-csv/$ZED_STEM.rbql.ssv\" && zed \"/tmp/beautiful-csv/$ZED_STEM.rbql.ssv\"",
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "Beautiful CSV: preview head (first 1000 lines)",
+    "command": "mkdir -p /tmp/beautiful-csv && head -n 1000 \"$ZED_FILE\" > \"/tmp/beautiful-csv/$ZED_STEM.head.ssv\" && zed \"/tmp/beautiful-csv/$ZED_STEM.head.ssv\"",
+    "hide": "on_success"
+  },
+  {
+    "label": "Beautiful CSV: preview tail (header + last 1000 lines)",
+    "command": "mkdir -p /tmp/beautiful-csv && { head -n 1 \"$ZED_FILE\"; tail -n 1000 \"$ZED_FILE\"; } > \"/tmp/beautiful-csv/$ZED_STEM.tail.ssv\" && zed \"/tmp/beautiful-csv/$ZED_STEM.tail.ssv\"",
+    "hide": "on_success"
+  }
+]
