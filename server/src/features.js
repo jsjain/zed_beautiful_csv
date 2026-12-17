@@ -35,6 +35,7 @@ const CMD = {
   setHeader: 'beautiful-csv.setHeader',
   toggleVirtualAlign: 'beautiful-csv.toggleVirtualAlign',
   resetHeader: 'beautiful-csv.resetHeader',
+  noHeader: 'beautiful-csv.noHeader',
 };
 
 // Merges raw settings (flat, or nested under "beautiful-csv") over `prev`, ignoring wrongly typed values.
@@ -162,9 +163,14 @@ function analyze(uri, version, text, languageId, settings, headerLine) {
 
 const dataRecords = (a) => a.memo.data || (a.memo.data = a.parsed.records.filter((r) => !r.comment));
 
+// headerLine value meaning "this file has no header line".
+const NO_HEADER = -1;
+
 // The header is the user's chosen record when it exists, else the first non-comment record.
+// Null when the user chose "No header line" (or the file has no records).
 function headerOf(a) {
   const data = dataRecords(a);
+  if (a.headerLine === NO_HEADER) return null;
   if (a.headerLine != null) {
     const r = data.find((x) => x.startLine === a.headerLine);
     if (r) return r;
@@ -214,11 +220,10 @@ function hover(a, pos, settings) {
     return { contents: { kind: 'plaintext', value: 'Comment' }, range: { start: { line: rec.startLine, character: 0 }, end: { line: rec.endLine, character: rec.text.length } } };
   }
   const header = headerOf(a);
-  if (!header) return null;
   const col = fieldIndexAt(rec, pos, a.delim.length);
   if (col < 0) return null;
   let value = 'Col ' + (col + 1);
-  if (settings.enable_tooltip_column_names && col < header.fields.length) {
+  if (header && settings.enable_tooltip_column_names && col < header.fields.length) {
     const label = header.fields[col].value.trim();
     const shortLabel = label.substr(0, MAX_LABEL_LENGTH);
     value += ': ' + shortLabel + (shortLabel !== label ? '...' : '');
@@ -271,8 +276,8 @@ function inlayHints(a, range, settings) {
 function diagnostics(a, settings) {
   if (!settings.enable_auto_csv_lint) return [];
   const out = [];
-  const header = headerOf(a);
   const data = dataRecords(a);
+  const header = headerOf(a) || data[0] || null; // reference record for field counts
   const headerNum = header ? data.indexOf(header) + 1 : 0;
   for (let n = 0; n < data.length && out.length < MAX_DIAGNOSTICS; n++) {
     const r = data[n];
@@ -503,14 +508,12 @@ function codeActions(a, range, settings) {
   actions.push({ title: 'Copy for Excel / Sheets', kind: 'source', command: { title: 'Copy for Excel / Sheets', command: CMD.copyExcel, arguments: [a.uri, ...rangeArgs] } });
   const rec = recordAt(a.parsed.records, range.start.line);
   const header = headerOf(a);
-  if (rec && !rec.comment && rec !== header) {
-    const title = `Use line ${rec.startLine + 1} as header`;
-    actions.push({ title, kind: 'source', command: { title, command: CMD.setHeader, arguments: [a.uri, rec.startLine] } });
-  }
-  if (a.headerLine != null) {
-    const title = 'Reset header to the first line';
-    actions.push({ title, kind: 'source', command: { title, command: CMD.resetHeader, arguments: [a.uri] } });
-  }
+  const first = dataRecords(a)[0];
+  const add = (title, command, args) => actions.push({ title, kind: 'source', command: { title, command, arguments: [a.uri, ...args] } });
+  // The first line is the default header, so choosing it is the reset action below.
+  if (rec && !rec.comment && rec !== header && rec !== first) add(`Use line ${rec.startLine + 1} as header`, CMD.setHeader, [rec.startLine]);
+  if (a.headerLine != null) add(`Use line ${first ? first.startLine + 1 : 1} as header (default)`, CMD.resetHeader, []);
+  if (a.headerLine !== NO_HEADER) add('No header line', CMD.noHeader, []);
   return actions;
 }
 
@@ -522,6 +525,7 @@ module.exports = {
   wcwidth,
   analyze,
   headerOf,
+  NO_HEADER,
   hover,
   inlayHints,
   diagnostics,

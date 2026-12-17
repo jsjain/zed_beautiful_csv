@@ -182,7 +182,7 @@ test('column highlights cover the column, skipping comments', () => {
 test('code actions and settings', () => {
   const a = mk('a,b\n1,2\n');
   const titles = f.codeActions(a, { start: P(1, 0), end: P(1, 0) }, S).map((x) => x.title);
-  assert.deepEqual(titles, ['Undo virtual align', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+  assert.deepEqual(titles, ['Undo virtual align', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header', 'No header line']);
   assert.equal(f.codeActions(a, { start: P(1, 0), end: P(1, 0) }, f.DEFAULT_SETTINGS)[0].title, 'Virtual align columns');
   const sel = f.codeActions(a, { start: P(0, 0), end: P(1, 3) }, S).find((x) => x.title.startsWith('Copy table'));
   assert.deepEqual(sel.command.arguments, ['file:///t.csv', 0, 1]);
@@ -224,14 +224,19 @@ test('align/shrink edit only spaces, so the cursor stays put', () => {
   assert.equal(f.spaceEdits('a,b', 'a;b', { line: 0, character: 3 })[0].newText, 'a;b');
 });
 
-test('header override can be reset, and the current header is not offered again', () => {
-  const titles = (a, line) => f.codeActions(a, { start: P(line, 0), end: P(line, 0) }, S).map((x) => x.title);
-  const plain = mk('a,b\n1,2\nx,y\n');
-  assert.ok(!titles(plain, 0).some((t) => t.startsWith('Use line')));
-  assert.ok(!titles(plain, 1).includes('Reset header to the first line'));
-  const set = mk('a,b\n1,2\nx,y\n', {}, 'csv', 2);
-  assert.ok(!titles(set, 2).some((t) => t.startsWith('Use line')));
-  assert.ok(titles(set, 0).includes('Use line 1 as header'));
-  const reset = f.codeActions(set, { start: P(0, 0), end: P(0, 0) }, S).find((x) => x.title === 'Reset header to the first line');
-  assert.deepEqual(reset.command.arguments, ['file:///t.csv']);
+test('header choice: another line, the default first line, or none', () => {
+  const titles = (a, line) => f.codeActions(a, { start: P(line, 0), end: P(line, 0) }, S).map((x) => x.title).filter((t) => /header/i.test(t));
+  const text = 'a,b\n1,2\nx,y,z\n';
+  // Default: first line is the header.
+  assert.deepEqual(titles(mk(text), 0), ['No header line']);
+  assert.deepEqual(titles(mk(text), 1), ['Use line 2 as header', 'No header line']);
+  // Line 3 chosen: can go back to line 1 or drop the header.
+  const set = mk(text, {}, 'csv', 2);
+  assert.deepEqual(titles(set, 2), ['Use line 1 as header (default)', 'No header line']);
+  assert.equal(f.hover(set, P(1, 0), S).contents.value, 'Col 1: x');
+  // No header: hover has no names, lint compares with the first record, all choices offered.
+  const none = mk(text, {}, 'csv', f.NO_HEADER);
+  assert.deepEqual(titles(none, 1), ['Use line 2 as header', 'Use line 1 as header (default)']);
+  assert.equal(f.hover(none, P(1, 0), S).contents.value, 'Col 1');
+  assert.equal(f.diagnostics(none, S).length, 1);
 });

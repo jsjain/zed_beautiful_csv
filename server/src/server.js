@@ -136,8 +136,9 @@ connection.onExecuteCommand(async (p) => {
       break;
     case f.CMD.setHeader:
     case f.CMD.resetHeader:
-      if (p.command === f.CMD.setHeader) headerLines.set(uri, a1);
-      else headerLines.delete(uri);
+    case f.CMD.noHeader:
+      if (p.command === f.CMD.resetHeader) headerLines.delete(uri);
+      else headerLines.set(uri, p.command === f.CMD.noHeader ? f.NO_HEADER : a1);
       cache.delete(uri);
       publish(doc);
       refreshHints();

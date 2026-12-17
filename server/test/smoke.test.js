@@ -77,7 +77,7 @@ test('server over stdio', async (t) => {
   assert.ok(caps.inlayHintProvider);
   assert.ok(caps.codeActionProvider);
   assert.equal(caps.documentHighlightProvider, true);
-  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader', 'beautiful-csv.toggleVirtualAlign', 'beautiful-csv.resetHeader']);
+  assert.deepEqual(caps.executeCommandProvider.commands, ['beautiful-csv.copyMarkdown', 'beautiful-csv.copyExcel', 'beautiful-csv.setHeader', 'beautiful-csv.toggleVirtualAlign', 'beautiful-csv.resetHeader', 'beautiful-csv.noHeader']);
   c.notify('initialized', {});
 
   c.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'csv', version: 1, text: 'id,name\n1,Alice\n22,Bob,x\n' } });
@@ -92,7 +92,7 @@ test('server over stdio', async (t) => {
   assert.deepEqual((await hintReq()).result, [], 'virtual alignment is off by default');
 
   const actionTitles = async () => (await c.request('textDocument/codeAction', { textDocument: { uri }, range: { start: { line: 1, character: 0 }, end: { line: 1, character: 0 } }, context: { diagnostics: [] } })).result.map((a) => a.title);
-  assert.deepEqual(await actionTitles(), ['Virtual align columns', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header']);
+  assert.deepEqual(await actionTitles(), ['Virtual align columns', 'Align columns with spaces', 'Shrink columns (trim spaces)', 'Copy table as Markdown', 'Copy for Excel / Sheets', 'Use line 2 as header', 'No header line']);
 
   // Toggle on: the server asks Zed to refresh hints, and hints appear.
   await c.request('workspace/executeCommand', { command: 'beautiful-csv.toggleVirtualAlign', arguments: [uri] });
